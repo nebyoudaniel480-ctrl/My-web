@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101c2c" />
+  <meta name="description" content="NER Tools — practical tax, money management, and business risk calculators." />
+  <title>NER TOOLS — Business Finance Workspace</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #172437;
+      --muted: #7b8798;
+      --line: #e8edf3;
+      --navy: #101c2c;
+      --navy-2: #17283d;
+      --green: #27b58a;
+      --green-dark: #178765;
+      --green-soft: #e7f7f1;
+      --blue: #5785ef;
+      --blue-soft: #edf2ff;
+      --amber: #e8a63a;
+      --amber-soft: #fff5e3;
+      --red: #e36f70;
+      --red-soft: #fff0f0;
+      --shadow: 0 12px 35px rgba(24, 42, 66, .06);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100vh; display: flex; }
+    .sidebar { width: 254px; background: var(--navy); color: #fff; position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; flex-direction: column; padding: 25px 17px 18px; transition: transform .28s ease; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 31px; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(140deg, #41d6a7, #1b9d79); display: grid; place-items: center; color: #08291f; font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; font-weight: 800; box-shadow: 0 7px 18px rgba(39,181,138,.25); }
+    .brand-name { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 800; letter-spacing: .8px; font-size: 16px; line-height: 1.1; }
+    .brand-sub { color: #8da0b8; font-size: 10px; letter-spacing: 1.6px; margin-top: 5px; text-transform: uppercase; }
+    .nav-label { color: #71849b; font-size: 10px; letter-spacing: 1.5px; font-weight: 700; text-transform: uppercase; padding: 10px 13px 9px; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-link { width: 100%; border: 0; background: transparent; color: #a9b8ca; border-radius: 11px; padding: 11px 13px; display: flex; align-items: center; gap: 13px; text-align: left; transition: .2s; font-weight: 600; }
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: rgba(45, 190, 146, .16); color: #62dfb5; box-shadow: inset 3px 0 #3bc99a; }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; }
+    .upgrade-card { background: linear-gradient(145deg, #1a3c43, #183044); border: 1px solid rgba(91,218,177,.18); border-radius: 15px; padding: 15px; margin: 12px 4px 17px; }
+    .upgrade-card strong { display: block; font-size: 12px; margin: 8px 0 5px; }
+    .upgrade-card p { color: #9bb1c4; font-size: 11px; line-height: 1.5; margin: 0 0 12px; }
+    .upgrade-card button { border: 0; border-radius: 8px; background: #42c99c; color: #082a20; padding: 8px 11px; font-size: 11px; font-weight: 800; }
+    .sidebar-user { display: flex; gap: 10px; align-items: center; border-top: 1px solid rgba(255,255,255,.09); padding: 17px 7px 0; }
+    .avatar { width: 35px; height: 35px; border-radius: 50%; display: grid; place-items: center; background: #d5e9e5; color: #176b55; font-weight: 800; }
+    .user-name { font-weight: 700; font-size: 12px; }
+    .user-role { color: #7f91a7; font-size: 10px; margin-top: 3px; }
+    .main-wrap { width: calc(100% - 254px); margin-left: 254px; min-width: 0; }
+    .topbar { height: 76px; background: rgba(255,255,255,.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 34px; position: sticky; top: 0; z-index: 20; }
+    .top-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .mobile-menu { display: none; background: transparent; border: 0; font-size: 22px; color: var(--ink); padding: 5px; }
+    .breadcrumb { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .breadcrumb strong { color: var(--ink); font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 13px; }
+    .search-wrap { position: relative; }
+    .search-wrap input { width: 225px; height: 39px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 0 13px 0 37px; outline: 0; color: var(--ink); transition: .2s; }
+    .search-wrap input:focus { border-color: #9bdcc8; box-shadow: 0 0 0 3px rgba(39,181,138,.1); }
+    .search-icon { position: absolute; left: 13px; top: 10px; color: #91a0b1; }
+    .icon-btn { width: 39px; height: 39px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: #657489; display: grid; place-items: center; position: relative; }
+    .icon-btn:hover { color: var(--green-dark); border-color: #b8e5d7; }
+    .notification-dot { width: 7px; height: 7px; background: var(--red); border: 1px solid white; border-radius: 50%; position: absolute; top: 8px; right: 8px; }
+    .content { max-width: 1500px; padding: 30px 34px 48px; margin: 0 auto; }
+    .page { display: none; animation: fadeUp .3s ease; }
+    .page.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 24px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font: 800 25px 'Segoe UI', Arial, sans-serif; letter-spacing: -.7px; margin-bottom: 7px; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 13px; }
+    .heading-actions { display: flex; gap: 9px; align-items: center; }
+    .btn { border: 1px solid transparent; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: .2s; }
+    .btn-primary { color: #fff; background: var(--green); box-shadow: 0 6px 14px rgba(39,181,138,.18); }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-outline { color: #607085; background: #fff; border-color: var(--line); }
+    .btn-outline:hover { border-color: #b5ddcf; color: var(--green-dark); }
+    .btn-soft { color: var(--green-dark); background: var(--green-soft); }
+    .btn-danger { color: #c45458; background: var(--red-soft); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 19px; }
+    .stat-card, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .stat-card { padding: 19px 19px 17px; min-height: 140px; position: relative; overflow: hidden; }
+    .stat-head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .stat-symbol { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 16px; }
+    .symbol-green { color: var(--green-dark); background: var(--green-soft); }
+    .symbol-blue { color: var(--blue); background: var(--blue-soft); }
+    .symbol-amber { color: #c48a25; background: var(--amber-soft); }
+    .symbol-red { color: #d45d61; background: var(--red-soft); }
+    .stat-value { font: 800 23px 'Segoe UI', Arial, sans-serif; letter-spacing: -.7px; margin: 15px 0 7px; }
+    .stat-foot { color: var(--muted); font-size: 10px; display: flex; gap: 6px; align-items: center; }
+    .positive { color: var(--green-dark); font-weight: 700; }
+    .neutral { color: #a17b3c; font-weight: 700; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr); gap: 17px; margin-bottom: 18px; }
+    .panel { padding: 20px; min-width: 0; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; }
+    .panel-title { font: 800 14px 'Segoe UI', Arial, sans-serif; margin: 0; }
+    .panel-note { color: var(--muted); font-size: 10px; margin-top: 5px; }
+    .select-sm { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: #67768a; padding: 7px 10px; font-size: 11px; outline: none; }
+    .chart-wrap { height: 224px; width: 100%; position: relative; }
+    #revenueChart { width: 100%; height: 100%; overflow: visible; }
+    .chart-gridline { stroke: #edf1f5; stroke-width: 1; }
+    .chart-label { fill: #96a1b0; font-size: 10px; font-family: 'Segoe UI', Arial, sans-serif; }
+    .chart-area { fill: url(#chartGradient); }
+    .chart-line { fill: none; stroke: #2dbb90; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-dot { fill: #fff; stroke: #2dbb90; stroke-width: 3; }
+    .legend { display: flex; gap: 17px; align-items: center; color: var(--muted); font-size: 10px; }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .legend i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .legend span:nth-child(2) i { background: #a9b8cc; }
+    .goal-list { display: grid; gap: 17px; }
+    .goal-item { display: grid; gap: 8px; }
+    .goal-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; }
+    .goal-top span:last-child { color: var(--muted); font-weight: 500; }
+    .progress { height: 7px; border-radius: 20px; background: #eef2f6; overflow: hidden; }
+    .progress > span { height: 100%; display: block; border-radius: inherit; background: var(--green); }
+    .goal-item:nth-child(2) .progress > span { background: var(--blue); }
+    .goal-item:nth-child(3) .progress > span { background: var(--amber); }
+    .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .quick-action { border: 1px solid var(--line); border-radius: 13px; background: #fff; padding: 15px 12px; text-align: left; transition: .2s; }
+    .quick-action:hover { transform: translateY(-3px); border-color: #a9dece; box-shadow: 0 10px 20px rgba(24,42,66,.06); }
+    .quick-action .stat-symbol { margin-bottom: 11px; }
+    .quick-action strong { display: block; font-size: 11px; margin-bottom: 5px; }
+    .quick-action small { color: var(--muted); font-size: 10px; }
+    .bottom-grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(260px,1fr); gap: 17px; }
+    .transaction-list { display: grid; }
+    .transaction { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #f0f3f6; padding: 11px 0; }
+    .transaction:last-child { border-bottom: 0; padding-bottom: 0; }
+    .transaction-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .transaction-icon { width: 33px; height: 33px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: #6d7c90; }
+    .transaction-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .transaction-meta { color: var(--muted); font-size: 9px; margin-top: 4px; }
+    .transaction-amount { font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .income { color: var(--green-dark); }
+    .expense { color: #d36a6d; }
+    .risk-mini { display: grid; gap: 11px; }
+    .risk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #f0f3f6; }
+    .risk-row:last-child { border: 0; padding-bottom: 0; }
+    .risk-name { font-weight: 700; font-size: 11px; }
+    .risk-sub { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .pill { border-radius: 20px; padding: 5px 8px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .pill-high { background: var(--red-soft); color: #c85458; }
+    .pill-medium { background: var(--amber-soft); color: #ae7a22; }
+    .pill-low { background: var(--green-soft); color: var(--green-dark); }
+    .calculator-layout { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(290px,.8fr); gap: 18px; align-items: start; }
+    .form-panel { padding: 22px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    .field { display: grid; gap: 7px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #526174; font-size: 11px; font-weight: 700; }
+    .field input, .field select, .field textarea { width: 100%; background: #fbfcfe; border: 1px solid #e4eaf0; border-radius: 9px; padding: 11px 12px; color: var(--ink); outline: none; transition: .2s; min-width: 0; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #8dd9c1; box-shadow: 0 0 0 3px rgba(39,181,138,.1); background: #fff; }
+    .field small { color: #95a1af; font-size: 9px; line-height: 1.5; }
+    .input-prefix { position: relative; }
+    .input-prefix span { position: absolute; left: 12px; top: 11px; color: #8290a2; font-size: 11px; }
+    .input-prefix input { padding-left: 43px; }
+    .form-actions { display: flex; gap: 9px; margin-top: 20px; flex-wrap: wrap; }
+    .result-card { background: linear-gradient(145deg, #13283a, #1c3949); color: #fff; border-radius: var(--radius); padding: 23px; box-shadow: 0 12px 28px rgba(16,28,44,.12); overflow: hidden; position: relative; }
+    .result-card:after { content: ''; width: 210px; height: 210px; border: 1px solid rgba(255,255,255,.07); border-radius: 50%; position: absolute; right: -105px; top: -105px; box-shadow: 0 0 0 22px rgba(255,255,255,.025), 0 0 0 45px rgba(255,255,255,.02); }
+    .result-kicker { color: #a9c0cc; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .result-main { font: 800 32px 'Segoe UI', Arial, sans-serif; letter-spacing: -1px; margin: 10px 0 5px; position: relative; z-index: 1; }
+    .result-caption { color: #a7bac8; font-size: 10px; margin-bottom: 21px; }
+    .result-divider { border-top: 1px solid rgba(255,255,255,.13); margin: 15px 0; }
+    .result-line { display: flex; justify-content: space-between; gap: 12px; color: #b7c8d2; font-size: 11px; padding: 7px 0; }
+    .result-line strong { color: #fff; font-weight: 700; }
+    .result-foot { margin-top: 13px; padding: 10px; background: rgba(255,255,255,.08); border-radius: 9px; color: #c5d4dc; font-size: 9px; line-height: 1.5; }
+    .white-panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 19px; margin-top: 17px; }
+    .breakdown-bar { height: 12px; border-radius: 20px; background: #edf1f5; overflow: hidden; display: flex; margin: 17px 0 12px; }
+    .breakdown-bar span:first-child { background: var(--green); }
+    .breakdown-bar span:last-child { background: #b6c5d4; }
+    .breakdown-key { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 10px; }
+    .key-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    .section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 13px; }
+    .section-row h3 { font: 800 14px 'Segoe UI', Arial, sans-serif; margin: 0; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 570px; }
+    th { text-align: left; color: #98a3b0; font-size: 9px; text-transform: uppercase; letter-spacing: .8px; font-weight: 800; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+    td { padding: 13px 10px; border-bottom: 1px solid #f0f3f6; font-size: 11px; color: #566579; }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: var(--ink); }
+    .table-actions { display: flex; gap: 6px; }
+    .tiny-btn { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 5px 7px; color: #788698; font-size: 10px; }
+    .tiny-btn:hover { color: var(--green-dark); border-color: #b8e5d7; }
+    .filter-row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+    .filter-row input, .filter-row select { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 9px 10px; color: #617186; font-size: 10px; outline: none; }
+    .empty-state { text-align: center; color: var(--muted); padding: 25px 10px; font-size: 11px; }
+    .risk-score { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-weight: 800; font-size: 11px; }
+    .score-high { color: #c45458; background: var(--red-soft); }
+    .score-medium { color: #ad7b27; background: var(--amber-soft); }
+    .score-low { color: var(--green-dark); background: var(--green-soft); }
+    .report-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .report-tile { border: 1px solid var(--line); border-radius: 13px; padding: 17px; background: #fff; }
+    .report-tile small { color: var(--muted); font-size: 10px; }
+    .report-tile strong { display: block; font: 800 21px 'Segoe UI', Arial, sans-serif; margin-top: 9px; }
+    .settings-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(260px,.7fr); gap: 17px; }
+    .setting-row { display: flex; justify-content: space-between; gap: 14px; align-items: center; padding: 15px 0; border-bottom: 1px solid #f0f3f6; }
+    .setting-row:last-child { border: 0; }
+    .setting-row strong { display: block; font-size: 11px; }
+    .setting-row small { display: block; color: var(--muted); font-size: 9px; margin-top: 4px; }
+    .switch { position: relative; width: 37px; height: 21px; flex: 0 0 auto; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch span { position: absolute; inset: 0; background: #dce3ea; border-radius: 20px; transition: .2s; }
+    .switch span:before { content: ''; position: absolute; width: 15px; height: 15px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px #0002; }
+    .switch input:checked + span { background: var(--green); }
+    .switch input:checked + span:before { transform: translateX(16px); }
+    .toast-container { position: fixed; right: 22px; bottom: 22px; display: grid; gap: 8px; z-index: 100; }
+    .toast { min-width: 230px; max-width: 340px; padding: 12px 15px; border-radius: 11px; color: #fff; background: #193b39; box-shadow: 0 10px 30px #101c2c33; font-size: 11px; animation: fadeUp .25s ease; }
+    .toast.error { background: #9e464b; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(12,24,38,.48); backdrop-filter: blur(3px); padding: 20px; align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(500px,100%); max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 23px; box-shadow: 0 25px 70px #0c182655; animation: fadeUp .2s ease; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 19px; }
+    .modal-head h3 { margin: 0; font: 800 16px 'Segoe UI', Arial, sans-serif; }
+    .close-btn { border: 0; background: var(--surface-2); border-radius: 8px; width: 30px; height: 30px; color: #758398; font-size: 18px; }
+    .modal-form { display: grid; gap: 14px; }
+    .mobile-overlay { display: none; }
+    .muted-help { color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .risk-meter { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+    .risk-meter span { display: block; height: 5px; flex: 1; background: #edf1f5; border-radius: 10px; }
+    .risk-meter span.filled { background: var(--red); }
+    .risk-meter.medium span.filled { background: var(--amber); }
+    .risk-meter.low span.filled { background: var(--green); }
+    @media (max-width: 1120px) {
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .quick-actions { grid-template-columns: repeat(2,1fr); }
+      .content { padding-left: 24px; padding-right: 24px; }
+      .topbar { padding: 0 24px; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-overlay.show { display: block; position: fixed; inset: 0; background: #0d1b2b66; z-index: 25; }
+      .main-wrap { width: 100%; margin-left: 0; }
+      .mobile-menu { display: inline-block; }
+      .dashboard-grid, .bottom-grid, .calculator-layout, .settings-grid { grid-template-columns: 1fr; }
+      .topbar { height: 67px; padding: 0 17px; }
+      .content { padding: 24px 17px 40px; }
+      .search-wrap input { width: 185px; }
+    }
+    @media (max-width: 560px) {
+      .search-wrap { display: none; }
+      .top-actions { gap: 8px; }
+      .page-heading { display: block; }
+      .heading-actions { margin-top: 16px; }
+      h1 { font-size: 22px; }
+      .stats-grid { gap: 10px; }
+      .stat-card { padding: 14px; min-height: 128px; }
+      .stat-value { font-size: 19px; }
+      .panel { padding: 16px; }
+      .form-panel { padding: 17px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .report-grid { grid-template-columns: 1fr; }
+      .quick-actions { gap: 9px; }
+      .quick-action { padding: 12px 10px; }
+      .result-main { font-size: 28px; }
+      .breadcrumb { font-size: 11px; }
+      .icon-btn { width: 35px; height: 35px; }
+    }
+    @media print {
+      .sidebar, .topbar, .heading-actions, .btn, .filter-row, .table-actions, .toast-container { display: none !important; }
+      .main-wrap { width: 100%; margin: 0; }
+      .content { padding: 0; max-width: none; }
+      .page { display: none !important; }
+      .page.active { display: block !important; }
+      body { background: #fff; }
+      .panel, .stat-card { box-shadow: none; }
+    }
+  </style>
+<script>window.NER_API_BASE = window.NER_API_BASE || "http://localhost:5000/api";</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div><div class="brand-name">NER TOOLS</div><div class="brand-sub">Business workspace</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-link active" data-page="overview"><span class="nav-icon">◫</span> Overview</button>
+        <button class="nav-link" data-page="tax"><span class="nav-icon">％</span> Tax calculator</button>
+        <button class="nav-link" data-page="money"><span class="nav-icon">◈</span> Money management</button>
+        <button class="nav-link" data-page="risk"><span class="nav-icon">△</span> Risk analysis</button>
+        <button class="nav-link" data-page="reports"><span class="nav-icon">▤</span> Reports</button>
+      </nav>
+      <div class="nav-label" style="margin-top:22px">Preferences</div>
+      <nav class="nav-list"><button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span> Settings</button></nav>
+      <div class="sidebar-bottom">
+        <div class="upgrade-card"><span style="font-size:17px">✦</span><strong>Make smarter decisions</strong><p>Keep your business numbers organized in one simple workspace.</p><button type="button" data-page-jump="reports">View reports&nbsp; →</button></div>
+        <div class="sidebar-user"><div class="avatar">N</div><div><div class="user-name">Business owner</div><div class="user-role">Workspace account</div></div></div>
+      </div>
+    </aside>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <main class="main-wrap">
+      <header class="topbar">
+        <div class="top-left"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span style="padding:0 7px;color:#c1cbd5">/</span> <strong id="currentCrumb">Overview</strong></div></div>
+        <div class="top-actions">
+          <div class="search-wrap"><span class="search-icon">⌕</span><input id="globalSearch" type="search" placeholder="Search tools, transactions..." aria-label="Search workspace" /></div>
+          <button class="icon-btn" id="helpBtn" title="Help" aria-label="Help">?</button>
+          <button class="icon-btn" id="notificationBtn" title="Notifications" aria-label="Notifications">♧<span class="notification-dot"></span></button>
+          <button class="icon-btn" id="profileBtn" title="Account" aria-label="Account">N</button>
+        </div>
+      </header>
+      <div class="content">
+        <section class="page active" id="page-overview">
+          <div class="page-heading"><div><h1 id="welcomeGreeting">Good morning, business owner <span style="font-size:21px">✦</span></h1><p class="subtitle">Here’s a clear view of your business finances and key numbers.</p></div><div class="heading-actions"><button class="btn btn-outline" id="overviewPrint">▧ &nbsp; Print overview</button><button class="btn btn-primary" id="overviewAddTransaction">＋ &nbsp; Add transaction</button></div></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-head">Total revenue <span class="stat-symbol symbol-green">↗</span></div><div class="stat-value" id="statRevenue">ETB 850,000</div><div class="stat-foot"><span class="positive">↑ 8.4%</span> <span>vs. previous period</span></div></article>
+            <article class="stat-card"><div class="stat-head">Total expenses <span class="stat-symbol symbol-blue">↘</span></div><div class="stat-value" id="statExpenses">ETB 462,000</div><div class="stat-foot"><span class="positive">↓ 2.1%</span> <span>expense efficiency</span></div></article>
+            <article class="stat-card"><div class="stat-head">Net profit <span class="stat-symbol symbol-amber">◈</span></div><div class="stat-value" id="statProfit">ETB 388,000</div><div class="stat-foot"><span class="positive" id="profitMargin">45.6%</span> <span>profit margin</span></div></article>
+            <article class="stat-card"><div class="stat-head">Open business risks <span class="stat-symbol symbol-red">△</span></div><div class="stat-value" id="statRisks">3</div><div class="stat-foot"><span class="neutral" id="highRisks">1 high priority</span> <span>needs attention</span></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Financial performance</h3><div class="panel-note">Revenue and expenses overview</div></div><select class="select-sm" id="chartPeriod"><option value="6">Last 6 months</option><option value="4">Last 4 months</option><option value="3">Last 3 months</option></select></div><div class="chart-wrap"><svg id="revenueChart" viewBox="0 0 650 230" preserveAspectRatio="none" role="img" aria-label="Financial performance chart"><defs><linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#2dbb90" stop-opacity=".22"/><stop offset="100%" stop-color="#2dbb90" stop-opacity="0"/></linearGradient></defs><g id="chartGrid"></g><path class="chart-area" id="chartArea" d=""></path><path class="chart-line" id="chartLine" d=""></path><g id="chartDots"></g><g id="chartLabels"></g></svg></div><div class="legend"><span><i></i> Revenue</span><span><i></i> Expenses</span><span style="margin-left:auto">Sample workspace data</span></div></div>
+            <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Monthly targets</h3><div class="panel-note">Progress toward your goals</div></div><button class="tiny-btn" data-page-jump="settings">Preferences</button></div><div class="goal-list"><div class="goal-item"><div class="goal-top"><span>Revenue target</span><span id="goalRevenueText">72%</span></div><div class="progress"><span id="goalRevenueBar" style="width:72%"></span></div></div><div class="goal-item"><div class="goal-top"><span>Expense control</span><span>84%</span></div><div class="progress"><span style="width:84%"></span></div></div><div class="goal-item"><div class="goal-top"><span>Emergency reserve</span><span>46%</span></div><div class="progress"><span style="width:46%"></span></div></div></div><div class="result-foot" style="background:#f4faf8;color:#668277;margin-top:22px">Tip: Update your revenue and expense entries to keep this dashboard aligned with your business.</div></div>
+          </div>
+          <div class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h3 class="panel-title">Quick actions</h3><div class="panel-note">Jump straight into a business tool</div></div></div><div class="quick-actions"><button class="quick-action" data-page-jump="tax"><span class="stat-symbol symbol-green">％</span><strong>Calculate tax</strong><small>Estimate your tax amount</small></button><button class="quick-action" data-page-jump="money"><span class="stat-symbol symbol-blue">◈</span><strong>Manage money</strong><small>Track income and expenses</small></button><button class="quick-action" data-page-jump="risk"><span class="stat-symbol symbol-red">△</span><strong>Assess risk</strong><small>Score business risks</small></button><button class="quick-action" data-page-jump="reports"><span class="stat-symbol symbol-amber">▤</span><strong>View reports</strong><small>Export your summary</small></button></div></div>
+          <div class="bottom-grid"><div class="panel"><div class="panel-head"><div><h3 class="panel-title">Recent transactions</h3><div class="panel-note">Latest activity in your workspace</div></div><button class="tiny-btn" data-page-jump="money">View all →</button></div><div class="transaction-list" id="recentTransactions"></div></div><div class="panel"><div class="panel-head"><div><h3 class="panel-title">Risk watchlist</h3><div class="panel-note">Items that may need your attention</div></div><button class="tiny-btn" data-page-jump="risk">View register →</button></div><div class="risk-mini" id="riskWatchlist"></div></div></div>
+        </section>
+
+        <section class="page" id="page-tax">
+          <div class="page-heading"><div><h1>Tax calculator</h1><p class="subtitle">Estimate tax using your taxable income and a rate you choose.</p></div><div class="heading-actions"><button class="btn btn-outline" id="taxReset">↺ &nbsp; Reset</button><button class="btn btn-primary" id="taxPrint">▧ &nbsp; Print result</button></div></div>
+          <div class="calculator-layout">
+            <div class="panel form-panel"><div class="panel-head"><div><h3 class="panel-title">Tax estimate details</h3><div class="panel-note">Enter your business income and adjustments</div></div><span class="pill pill-low">Flexible estimate</span></div>
+              <form id="taxForm"><div class="form-grid">
+                <div class="field full"><label for="taxPeriod">Calculation period</label><select id="taxPeriod"><option value="Annual">Annual</option><option value="Quarterly">Quarterly</option><option value="Monthly">Monthly</option></select></div>
+                <div class="field"><label for="taxIncome">Gross income</label><div class="input-prefix"><span>ETB</span><input id="taxIncome" type="number" min="0" step="0.01" value="850000" required /></div><small>Total business income before deductions.</small></div>
+                <div class="field"><label for="taxDeductions">Allowable deductions</label><div class="input-prefix"><span>ETB</span><input id="taxDeductions" type="number" min="0" step="0.01" value="120000" /></div><small>Enter deductions applicable to your situation.</small></div>
+                <div class="field"><label for="taxRate">Estimated tax rate (%)</label><input id="taxRate" type="number" min="0" max="100" step="0.01" value="15" required /><small>Editable assumption — verify the rate for your tax category.</small></div>
+                <div class="field"><label for="taxCredits">Tax credits / prepayments</label><div class="input-prefix"><span>ETB</span><input id="taxCredits" type="number" min="0" step="0.01" value="10000" /></div><small>Amounts already paid or credited, if applicable.</small></div>
+              </div><div class="form-actions"><button class="btn btn-primary" type="submit">Calculate tax&nbsp; →</button><button class="btn btn-outline" type="button" id="taxUseSample">Load sample values</button></div></form>
+            </div>
+            <aside><div class="result-card"><div class="result-kicker">Estimated tax payable</div><div class="result-main" id="taxResultMain">ETB 99,500</div><div class="result-caption" id="taxResultPeriod">Based on your annual inputs</div><div class="result-divider"></div><div class="result-line"><span>Gross income</span><strong id="taxGrossOut">ETB 850,000</strong></div><div class="result-line"><span>Allowable deductions</span><strong id="taxDedOut">− ETB 120,000</strong></div><div class="result-line"><span>Taxable income</span><strong id="taxableOut">ETB 730,000</strong></div><div class="result-line"><span>Calculated tax</span><strong id="taxBeforeCreditOut">ETB 109,500</strong></div><div class="result-line"><span>Credits / prepayments</span><strong id="taxCreditOut">− ETB 10,000</strong></div><div class="result-foot">This is an illustrative flat-rate estimate, not an official tax assessment. Actual tax may depend on tax laws, business type, thresholds, exemptions, and other rules.</div></div><div class="white-panel"><h3 class="panel-title">Income breakdown</h3><div class="breakdown-bar"><span id="taxBarTax" style="width:15%"></span><span id="taxBarRemaining" style="width:85%"></span></div><div class="breakdown-key"><span><i class="key-dot" style="background:var(--green)"></i>Estimated tax</span><span><i class="key-dot" style="background:#b6c5d4"></i>After-tax taxable income</span></div><div class="result-line" style="padding-top:15px;color:#617186"><span>Effective estimate rate</span><strong id="effectiveTaxRate" style="color:var(--ink)">13.6%</strong></div></div></aside>
+          </div>
+        </section>
+
+        <section class="page" id="page-money">
+          <div class="page-heading"><div><h1>Money management</h1><p class="subtitle">Keep track of business income, spending, and cash flow.</p></div><div class="heading-actions"><button class="btn btn-outline" id="moneyExport">↓ &nbsp; Export CSV</button><button class="btn btn-primary" id="addTransactionBtn">＋ &nbsp; Add transaction</button></div></div>
+          <div class="stats-grid"><article class="stat-card"><div class="stat-head">Total income <span class="stat-symbol symbol-green">↗</span></div><div class="stat-value" id="moneyIncome">ETB 850,000</div><div class="stat-foot">Recorded business income</div></article><article class="stat-card"><div class="stat-head">Total expenses <span class="stat-symbol symbol-blue">↘</span></div><div class="stat-value" id="moneyExpenses">ETB 462,000</div><div class="stat-foot">Recorded business spending</div></article><article class="stat-card"><div class="stat-head">Net cash flow <span class="stat-symbol symbol-amber">◈</span></div><div class="stat-value" id="moneyNet">ETB 388,000</div><div class="stat-foot">Income minus expenses</div></article><article class="stat-card"><div class="stat-head">Expense ratio <span class="stat-symbol symbol-red">％</span></div><div class="stat-value" id="expenseRatio">54.4%</div><div class="stat-foot">Expenses as a share of income</div></article></div>
+          <div class="dashboard-grid"><div class="panel"><div class="panel-head"><div><h3 class="panel-title">Cash flow calculator</h3><div class="panel-note">Try different monthly amounts to plan your cash position</div></div></div><form id="cashFlowForm"><div class="form-grid"><div class="field"><label for="cashRevenue">Expected monthly income</label><div class="input-prefix"><span>ETB</span><input id="cashRevenue" type="number" min="0" value="180000" /></div></div><div class="field"><label for="cashExpenses">Monthly expenses</label><div class="input-prefix"><span>ETB</span><input id="cashExpenses" type="number" min="0" value="95000" /></div></div><div class="field"><label for="cashDebt">Loan / debt payments</label><div class="input-prefix"><span>ETB</span><input id="cashDebt" type="number" min="0" value="15000" /></div></div><div class="field"><label for="cashSavings">Savings goal (%)</label><input id="cashSavings" type="number" min="0" max="100" value="20" /></div></div><div class="form-actions"><button type="submit" class="btn btn-primary">Calculate cash flow&nbsp; →</button></div></form></div><div class="result-card"><div class="result-kicker">Projected monthly cash balance</div><div class="result-main" id="cashBalance">ETB 70,000</div><div class="result-caption">After expenses and debt payments</div><div class="result-divider"></div><div class="result-line"><span>Suggested savings</span><strong id="cashSavingsOut">ETB 14,000</strong></div><div class="result-line"><span>Remaining after savings</span><strong id="cashRemainingOut">ETB 56,000</strong></div><div class="result-line"><span>Net cash margin</span><strong id="cashMarginOut">38.9%</strong></div><div class="result-foot" id="cashAdvice">Your projected cash flow is positive. Keep a reserve for unexpected expenses.</div></div></div>
+          <div class="section-row"><h3>Transaction history</h3><div class="filter-row"><input type="search" id="transactionSearch" placeholder="Search transactions..." aria-label="Search transactions" /><select id="transactionType"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select><select id="transactionCategory"><option value="all">All categories</option><option>Sales</option><option>Services</option><option>Operations</option><option>Payroll</option><option>Marketing</option><option>Equipment</option><option>Other</option></select></div></div>
+          <div class="panel"><div class="table-wrap"><table><thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead><tbody id="transactionTable"></tbody></table></div><div id="transactionEmpty" class="empty-state" hidden>No transactions match your filters.</div></div>
+        </section>
+
+        <section class="page" id="page-risk">
+          <div class="page-heading"><div><h1>Risk analysis</h1><p class="subtitle">Identify business risks and prioritize what needs attention.</p></div><div class="heading-actions"><button class="btn btn-outline" id="riskExport">↓ &nbsp; Export register</button><button class="btn btn-primary" id="addRiskBtn">＋ &nbsp; Add a risk</button></div></div>
+          <div class="stats-grid"><article class="stat-card"><div class="stat-head">Total risks <span class="stat-symbol symbol-blue">△</span></div><div class="stat-value" id="riskTotal">3</div><div class="stat-foot">Items in your risk register</div></article><article class="stat-card"><div class="stat-head">High priority <span class="stat-symbol symbol-red">!</span></div><div class="stat-value" id="riskHigh">1</div><div class="stat-foot">Score of 15 or above</div></article><article class="stat-card"><div class="stat-head">Medium priority <span class="stat-symbol symbol-amber">◈</span></div><div class="stat-value" id="riskMedium">1</div><div class="stat-foot">Score from 8 to 14</div></article><article class="stat-card"><div class="stat-head">Low priority <span class="stat-symbol symbol-green">✓</span></div><div class="stat-value" id="riskLow">1</div><div class="stat-foot">Score below 8</div></article></div>
+          <div class="calculator-layout"><div class="panel form-panel"><div class="panel-head"><div><h3 class="panel-title">Risk score calculator</h3><div class="panel-note">Score a risk by likelihood and potential impact</div></div></div><form id="riskForm"><div class="form-grid"><div class="field full"><label for="riskName">Risk description</label><input id="riskName" required maxlength="90" placeholder="e.g. Supplier delivery delay" /></div><div class="field"><label for="riskCategory">Risk category</label><select id="riskCategory"><option>Financial</option><option>Operational</option><option>Market</option><option>Compliance</option><option>Technology</option><option>People</option></select></div><div class="field"><label for="riskOwner">Responsible person</label><input id="riskOwner" maxlength="50" placeholder="e.g. Operations manager" /></div><div class="field"><label for="riskLikelihood">Likelihood (1–5)</label><select id="riskLikelihood"><option value="1">1 — Rare</option><option value="2">2 — Unlikely</option><option value="3" selected>3 — Possible</option><option value="4">4 — Likely</option><option value="5">5 — Almost certain</option></select></div><div class="field"><label for="riskImpact">Impact (1–5)</label><select id="riskImpact"><option value="1">1 — Insignificant</option><option value="2">2 — Minor</option><option value="3" selected>3 — Moderate</option><option value="4">4 — Major</option><option value="5">5 — Severe</option></select></div><div class="field full"><label for="riskMitigation">Mitigation plan</label><textarea id="riskMitigation" rows="3" placeholder="What action can reduce this risk?"></textarea></div></div><div class="form-actions"><button class="btn btn-primary" type="submit">Add to risk register&nbsp; →</button><button class="btn btn-outline" type="button" id="riskPreviewBtn">Preview score</button></div></form></div><aside class="result-card"><div class="result-kicker">Current risk score</div><div class="result-main" id="riskScoreMain">9 / 25</div><div class="result-caption" id="riskLevelText">Medium priority · Possible × Moderate</div><div class="risk-meter medium" id="riskMeter"><span class="filled"></span><span class="filled"></span><span class="filled"></span><span></span><span></span></div><div class="result-divider"></div><div class="result-line"><span>Likelihood</span><strong id="riskLikelihoodOut">3 / 5</strong></div><div class="result-line"><span>Impact</span><strong id="riskImpactOut">3 / 5</strong></div><div class="result-line"><span>Score formula</span><strong>Likelihood × Impact</strong></div><div class="result-foot">Use this score as a prioritization aid. Review the context, controls, and possible consequences before making business decisions.</div></aside></div>
+          <div class="section-row"><h3>Business risk register</h3><div class="filter-row"><input type="search" id="riskSearch" placeholder="Search risks..." aria-label="Search risks" /><select id="riskPriorityFilter"><option value="all">All priorities</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div></div>
+          <div class="panel"><div class="table-wrap"><table><thead><tr><th>Risk</th><th>Category</th><th>Owner</th><th>Score</th><th>Priority</th><th>Mitigation</th><th>Action</th></tr></thead><tbody id="riskTable"></tbody></table></div><div id="riskEmpty" class="empty-state" hidden>No risks match your filters.</div></div>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="page-heading"><div><h1>Reports & insights</h1><p class="subtitle">A simple summary of the sample data in your NER workspace.</p></div><div class="heading-actions"><button class="btn btn-outline" id="reportPrint">▧ &nbsp; Print report</button><button class="btn btn-primary" id="reportExport">↓ &nbsp; Download CSV</button></div></div>
+          <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Business financial summary</h3><div class="panel-note">Based on transactions currently saved in this browser</div></div><span class="pill pill-low">Live summary</span></div><div class="report-grid"><div class="report-tile"><small>Total income</small><strong id="reportIncome">ETB 850,000</strong></div><div class="report-tile"><small>Total expenses</small><strong id="reportExpenses">ETB 462,000</strong></div><div class="report-tile"><small>Net cash flow</small><strong id="reportProfit">ETB 388,000</strong></div></div><div class="white-panel" style="margin-top:18px"><h3 class="panel-title">Business health snapshot</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px"><div><div class="goal-top"><span>Profit margin</span><strong id="reportMargin">45.6%</strong></div><div class="progress"><span id="reportMarginBar" style="width:45.6%"></span></div></div><div><div class="goal-top"><span>Expense ratio</span><strong id="reportExpenseRatio">54.4%</strong></div><div class="progress"><span id="reportExpenseBar" style="width:54.4%;background:#e8a63a"></span></div></div></div></div></div>
+          <div class="section-row"><h3>Risk exposure summary</h3><span class="muted-help">Priority is based on likelihood × impact.</span></div><div class="panel"><div class="report-grid"><div class="report-tile"><small>High priority risks</small><strong id="reportHigh">1</strong></div><div class="report-tile"><small>Medium priority risks</small><strong id="reportMedium">1</strong></div><div class="report-tile"><small>Low priority risks</small><strong id="reportLow">1</strong></div></div></div>
+          <p class="muted-help" style="margin-top:14px">Reports use local sample data and entries you add. They are management aids and are not audited financial statements, tax returns, or professional risk assessments.</p>
+        </section>
+
+        <section class="page" id="page-settings">
+          <div class="page-heading"><div><h1>Workspace settings</h1><p class="subtitle">Customize how NER TOOLS displays your business workspace.</p></div><div class="heading-actions"><button class="btn btn-primary" id="saveSettings">Save preferences</button></div></div>
+          <div class="settings-grid"><div class="panel"><h3 class="panel-title">General preferences</h3><div class="setting-row"><div><strong>Business display name</strong><small>Shown in your workspace</small></div><div style="width:48%"><input id="businessDisplayName" value="NER TOOLS" style="width:100%;border:1px solid var(--line);padding:9px;border-radius:8px" /></div></div><div class="setting-row"><div><strong>Display currency</strong><small>Currency label used in calculations</small></div><select id="currencySetting" class="select-sm"><option value="ETB">ETB — Ethiopian Birr</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — Pound Sterling</option></select></div><div class="setting-row"><div><strong>Compact number display</strong><small>Show values such as 850K instead of 850,000</small></div><label class="switch"><input type="checkbox" id="compactSetting" /><span></span></label></div><div class="setting-row"><div><strong>Show welcome message</strong><small>Display the greeting on the overview page</small></div><label class="switch"><input type="checkbox" id="welcomeSetting" checked /><span></span></label></div><div class="setting-row"><div><strong>Business email notifications</strong><small>Demo preference only; no emails are sent</small></div><label class="switch"><input type="checkbox" id="emailSetting" /><span></span></label></div></div><div class="panel"><h3 class="panel-title">About this workspace</h3><p class="muted-help" style="margin-top:12px">NER TOOLS is a front-end demonstration for business finance planning. Your entries are stored in this browser only.</p><div class="result-divider" style="border-color:var(--line)"></div><div class="setting-row"><div><strong>Application version</strong><small>Single-file frontend</small></div><span class="pill pill-low">1.0.0</span></div><div class="setting-row"><div><strong>Data storage</strong><small>Browser local storage</small></div><span style="font-size:10px;color:var(--green-dark);font-weight:800">On this device</span></div><button class="btn btn-danger" style="margin-top:15px" id="clearDataBtn">Clear local demo data</button></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="transactionModal" role="dialog" aria-modal="true" aria-labelledby="transactionModalTitle"><div class="modal"><div class="modal-head"><h3 id="transactionModalTitle">Add transaction</h3><button class="close-btn" data-close="transactionModal" aria-label="Close">×</button></div><form class="modal-form" id="transactionForm"><div class="field"><label for="newTransactionName">Description</label><input id="newTransactionName" required maxlength="80" placeholder="e.g. Product sales" /></div><div class="form-grid"><div class="field"><label for="newTransactionType">Type</label><select id="newTransactionType"><option value="income">Income</option><option value="expense">Expense</option></select></div><div class="field"><label for="newTransactionCategory">Category</label><select id="newTransactionCategory"><option>Sales</option><option>Services</option><option>Operations</option><option>Payroll</option><option>Marketing</option><option>Equipment</option><option>Other</option></select></div></div><div class="field"><label for="newTransactionAmount">Amount</label><div class="input-prefix"><span id="modalCurrency">ETB</span><input id="newTransactionAmount" type="number" min="0.01" step="0.01" required placeholder="0.00" /></div></div><div class="field"><label for="newTransactionDate">Date</label><input id="newTransactionDate" type="date" required /></div><div class="form-actions"><button class="btn btn-primary" type="submit">Save transaction</button><button class="btn btn-outline" type="button" data-close="transactionModal">Cancel</button></div></form></div></div>
+
+  <div class="modal-backdrop" id="riskModal" role="dialog" aria-modal="true" aria-labelledby="riskModalTitle"><div class="modal"><div class="modal-head"><h3 id="riskModalTitle">Add a business risk</h3><button class="close-btn" data-close="riskModal" aria-label="Close">×</button></div><p class="muted-help">Use the risk analysis form to describe and score a new risk. You can close this window and use the full form on the Risk Analysis page.</p><div class="form-actions"><button class="btn btn-primary" id="goRiskForm">Open risk form</button><button class="btn btn-outline" data-close="riskModal">Close</button></div></div></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const STORE_KEY = 'nerToolsWorkspaceV1';
+      const defaultData = {
+        currency: 'ETB', compact: false, welcome: true, email: false, businessName: 'NER TOOLS',
+        transactions: [
+          { id: 1, name: 'Product sales', category: 'Sales', type: 'income', amount: 320000, date: '2026-12-28' },
+          { id: 2, name: 'Consulting services', category: 'Services', type: 'income', amount: 180000, date: '2026-12-24' },
+          { id: 3, name: 'Office and utilities', category: 'Operations', type: 'expense', amount: 65000, date: '2026-12-22' },
+          { id: 4, name: 'Team payroll', category: 'Payroll', type: 'expense', amount: 210000, date: '2026-12-20' },
+          { id: 5, name: 'Marketing campaign', category: 'Marketing', type: 'expense', amount: 42000, date: '2026-12-18' },
+          { id: 6, name: 'Equipment purchase', category: 'Equipment', type: 'expense', amount: 90000, date: '2026-12-14' },
+          { id: 7, name: 'Wholesale order', category: 'Sales', type: 'income', amount: 350000, date: '2026-12-12' },
+          { id: 8, name: 'Delivery services', category: 'Operations', type: 'expense', amount: 55000, date: '2026-12-10' }
+        ],
+        risks: [
+          { id: 1, name: 'Cash flow pressure', category: 'Financial', owner: 'Business owner', likelihood: 4, impact: 4, mitigation: 'Review receivables weekly and maintain a cash reserve.' },
+          { id: 2, name: 'Supplier delivery delays', category: 'Operational', owner: 'Operations manager', likelihood: 3, impact: 3, mitigation: 'Identify backup suppliers and confirm delivery dates.' },
+          { id: 3, name: 'New competitor activity', category: 'Market', owner: 'Business owner', likelihood: 2, impact: 2, mitigation: 'Review customer feedback and competitor offers monthly.' }
+        ]
+      };
+      let data = loadData();
+      let lastTax = null;
+
+      function loadData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+          if (saved && Array.isArray(saved.transactions) && Array.isArray(saved.risks)) return { ...structuredClone(defaultData), ...saved };
+        } catch (error) { console.warn('Could not load saved workspace data:', error); }
+        return structuredClone(defaultData);
+      }
+      function saveData() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+        catch (error) { toast('Your browser could not save the changes.', 'error'); }
+      }
+      function currency(value, compact = data.compact) {
+        const amount = Number(value) || 0;
+        const symbol = data.currency || 'ETB';
+        if (compact && Math.abs(amount) >= 1000) {
+          const suffix = Math.abs(amount) >= 1000000 ? 'M' : 'K';
+          const divided = amount / (suffix === 'M' ? 1000000 : 1000);
+          return `${symbol} ${divided.toLocaleString(undefined, { maximumFractionDigits: 1 })}${suffix}`;
+        }
+        return `${symbol} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      }
+      function fmtDate(date) {
+        if (!date) return '—';
+        const value = new Date(`${date}T00:00:00`);
+        return Number.isNaN(value.getTime()) ? date : value.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+      function totals() {
+        const income = data.transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + Number(t.amount), 0);
+        const expenses = data.transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + Number(t.amount), 0);
+        return { income, expenses, profit: income - expenses, margin: income ? (income - expenses) / income * 100 : 0, expenseRatio: income ? expenses / income * 100 : 0 };
+      }
+      function scoreRisk(risk) { return Number(risk.likelihood) * Number(risk.impact); }
+      function riskLevel(score) { return score >= 15 ? 'High' : score >= 8 ? 'Medium' : 'Low'; }
+      function toast(message, type = 'success') {
+        const item = document.createElement('div'); item.className = `toast ${type === 'error' ? 'error' : ''}`; item.textContent = message;
+        $('#toastContainer').appendChild(item); setTimeout(() => item.remove(), 3200);
+      }
+      function showModal(id) { $('#' + id).classList.add('open'); }
+      function closeModal(id) { $('#' + id).classList.remove('open'); }
+      function navigate(page) {
+        if (!$('#page-' + page)) return;
+        $$('.page').forEach(el => el.classList.toggle('active', el.id === `page-${page}`));
+        $$('.nav-link[data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+        const names = { overview: 'Overview', tax: 'Tax calculator', money: 'Money management', risk: 'Risk analysis', reports: 'Reports', settings: 'Settings' };
+        $('#currentCrumb').textContent = names[page] || 'Workspace';
+        $('#sidebar').classList.remove('open'); $('#mobileOverlay').classList.remove('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (page === 'money') renderMoney(); if (page === 'risk') renderRisks(); if (page === 'reports') renderReports();
+      }
+      function transactionIcon(category) { return ({ Sales: '↗', Services: '✧', Operations: '⌂', Payroll: '♙', Marketing: '◉', Equipment: '▣', Other: '◆' })[category] || '◆'; }
+
+      function renderChart() {
+        const period = Number($('#chartPeriod').value || 6);
+        const all = [
+          { m: 'Jul', income: 590, expense: 360 }, { m: 'Aug', income: 640, expense: 390 },
+          { m: 'Sep', income: 610, expense: 370 }, { m: 'Oct', income: 720, expense: 415 },
+          { m: 'Nov', income: 770, expense: 430 }, { m: 'Dec', income: 850, expense: 462 }
+        ].slice(-period);
+        const svgW = 650, svgH = 230, left = 35, right = 13, top = 12, bottom = 29;
+        const max = 950, innerW = svgW-left-right, innerH = svgH-top-bottom;
+        const x = i => left + (all.length === 1 ? innerW/2 : i * innerW/(all.length-1));
+        const y = v => top + innerH - (v/max)*innerH;
+        let grid = '', labels = '', dots = '';
+        [0,250,500,750].forEach(v => { grid += `<line class="chart-gridline" x1="${left}" x2="${svgW-right}" y1="${y(v)}" y2="${y(v)}"/><text class="chart-label" x="${left-9}" y="${y(v)+3}" text-anchor="end">${v}</text>`; });
+        all.forEach((d,i) => { labels += `<text class="chart-label" x="${x(i)}" y="${svgH-7}" text-anchor="middle">${d.m}</text>`; });
+        const points = all.map((d,i) => `${x(i)},${y(d.income)}`).join(' ');
+        const linePath = 'M ' + all.map((d,i) => `${x(i)} ${y(d.income)}`).join(' L ');
+        const area = `${linePath} L ${x(all.length-1)} ${svgH-bottom} L ${x(0)} ${svgH-bottom} Z`;
+        all.forEach((d,i) => { dots += `<circle class="chart-dot" cx="${x(i)}" cy="${y(d.income)}" r="4"/><circle cx="${x(i)}" cy="${y(d.expense)}" r="3" fill="#a9b8cc"/>`; });
+        $('#chartGrid').innerHTML = grid; $('#chartLabels').innerHTML = labels; $('#chartDots').innerHTML = dots;
+        $('#chartLine').setAttribute('d', linePath); $('#chartArea').setAttribute('d', area);
+      }
+      function renderOverview() {
+        const t = totals();
+        $('#statRevenue').textContent = currency(t.income); $('#statExpenses').textContent = currency(t.expenses); $('#statProfit').textContent = currency(t.profit);
+        $('#profitMargin').textContent = `${t.margin.toFixed(1)}%`; $('#statRisks').textContent = data.risks.length;
+        const high = data.risks.filter(r => riskLevel(scoreRisk(r)) === 'High').length;
+        $('#highRisks').textContent = `${high} high priority${high === 1 ? '' : ' risks'}`;
+        $('#recentTransactions').innerHTML = data.transactions.slice().sort((a,b) => b.date.localeCompare(a.date)).slice(0,5).map(t => `<div class="transaction"><div class="transaction-left"><div class="transaction-icon">${transactionIcon(t.category)}</div><div style="min-width:0"><div class="transaction-name">${escapeHTML(t.name)}</div><div class="transaction-meta">${escapeHTML(t.category)} · ${fmtDate(t.date)}</div></div></div><div class="transaction-amount ${t.type === 'income' ? 'income' : 'expense'}">${t.type === 'income' ? '+' : '−'}${currency(t.amount)}</div></div>`).join('') || '<div class="empty-state">No transactions yet.</div>';
+        $('#riskWatchlist').innerHTML = data.risks.slice().sort((a,b) => scoreRisk(b)-scoreRisk(a)).slice(0,4).map(r => `<div class="risk-row"><div><div class="risk-name">${escapeHTML(r.name)}</div><div class="risk-sub">${escapeHTML(r.category)} · Score ${scoreRisk(r)}/25</div></div><span class="pill pill-${riskLevel(scoreRisk(r)).toLowerCase()}">${riskLevel(scoreRisk(r))}</span></div>`).join('') || '<div class="empty-state">No open risks.</div>';
+        renderChart();
+      }
+      function renderMoney() {
+        const t = totals();
+        $('#moneyIncome').textContent = currency(t.income); $('#moneyExpenses').textContent = currency(t.expenses); $('#moneyNet').textContent = currency(t.profit); $('#expenseRatio').textContent = `${t.expenseRatio.toFixed(1)}%`;
+        const q = ($('#transactionSearch').value || '').toLowerCase(); const type = $('#transactionType').value; const category = $('#transactionCategory').value;
+        const list = data.transactions.slice().sort((a,b) => b.date.localeCompare(a.date)).filter(tx => (type === 'all' || tx.type === type) && (category === 'all' || tx.category === category) && `${tx.name} ${tx.category}`.toLowerCase().includes(q));
+        $('#transactionTable').innerHTML = list.map(tx => `<tr><td><strong>${escapeHTML(tx.name)}</strong></td><td>${escapeHTML(tx.category)}</td><td>${fmtDate(tx.date)}</td><td><span class="pill ${tx.type === 'income' ? 'pill-low' : 'pill-high'}">${tx.type}</span></td><td class="${tx.type === 'income' ? 'income' : 'expense'}"><strong>${tx.type === 'income' ? '+' : '−'}${currency(tx.amount)}</strong></td><td><div class="table-actions"><button class="tiny-btn" data-delete-transaction="${tx.id}" title="Delete transaction">Delete</button></div></td></tr>`).join('');
+        $('#transactionEmpty').hidden = list.length > 0;
+      }
+      function renderRisks() {
+        const counts = { High: 0, Medium: 0, Low: 0 }; data.risks.forEach(r => counts[riskLevel(scoreRisk(r))]++);
+        $('#riskTotal').textContent = data.risks.length; $('#riskHigh').textContent = counts.High; $('#riskMedium').textContent = counts.Medium; $('#riskLow').textContent = counts.Low;
+        const q = ($('#riskSearch').value || '').toLowerCase(), filter = $('#riskPriorityFilter').value;
+        const list = data.risks.slice().sort((a,b) => scoreRisk(b)-scoreRisk(a)).filter(r => (filter === 'all' || riskLevel(scoreRisk(r)) === filter) && `${r.name} ${r.category} ${r.owner}`.toLowerCase().includes(q));
+        $('#riskTable').innerHTML = list.map(r => { const score = scoreRisk(r), level = riskLevel(score); return `<tr><td><strong>${escapeHTML(r.name)}</strong></td><td>${escapeHTML(r.category)}</td><td>${escapeHTML(r.owner || '—')}</td><td><span class="risk-score score-${level.toLowerCase()}">${score}</span></td><td><span class="pill pill-${level.toLowerCase()}">${level}</span></td><td title="${escapeHTML(r.mitigation || '')}">${escapeHTML((r.mitigation || 'Not set').slice(0,38))}${(r.mitigation || '').length > 38 ? '…' : ''}</td><td><button class="tiny-btn" data-delete-risk="${r.id}">Delete</button></td></tr>`; }).join('');
+        $('#riskEmpty').hidden = list.length > 0;
+      }
+      function renderReports() {
+        const t = totals(); const counts = { High: 0, Medium: 0, Low: 0 }; data.risks.forEach(r => counts[riskLevel(scoreRisk(r))]++);
+        $('#reportIncome').textContent = currency(t.income); $('#reportExpenses').textContent = currency(t.expenses); $('#reportProfit').textContent = currency(t.profit);
+        $('#reportMargin').textContent = `${t.margin.toFixed(1)}%`; $('#reportExpenseRatio').textContent = `${t.expenseRatio.toFixed(1)}%`;
+        $('#reportMarginBar').style.width = `${Math.min(100,Math.max(0,t.margin))}%`; $('#reportExpenseBar').style.width = `${Math.min(100,Math.max(0,t.expenseRatio))}%`;
+        $('#reportHigh').textContent = counts.High; $('#reportMedium').textContent = counts.Medium; $('#reportLow').textContent = counts.Low;
+      }
+      function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch])); }
+      function updateRiskPreview() {
+        const l = Number($('#riskLikelihood').value), i = Number($('#riskImpact').value), score = l*i, level = riskLevel(score);
+        $('#riskScoreMain').textContent = `${score} / 25`; $('#riskLevelText').textContent = `${level} priority · ${['','Rare','Unlikely','Possible','Likely','Almost certain'][l]} × ${['','Insignificant','Minor','Moderate','Major','Severe'][i]}`;
+        $('#riskLikelihoodOut').textContent = `${l} / 5`; $('#riskImpactOut').textContent = `${i} / 5`;
+        $('#riskMeter').className = `risk-meter ${level.toLowerCase()}`;
+        $$('#riskMeter span').forEach((el,index) => el.classList.toggle('filled', index < Math.ceil(score/5)));
+      }
+      function calculateTax(event) {
+        if (event) event.preventDefault();
+        const income = Math.max(0, Number($('#taxIncome').value) || 0), deductions = Math.min(income, Math.max(0, Number($('#taxDeductions').value) || 0));
+        const rate = Math.min(100, Math.max(0, Number($('#taxRate').value) || 0)), credits = Math.max(0, Number($('#taxCredits').value) || 0);
+        const taxable = Math.max(0, income - deductions), beforeCredit = taxable * rate / 100, payable = Math.max(0, beforeCredit - credits), period = $('#taxPeriod').value;
+        lastTax = { income, deductions, rate, credits, taxable, beforeCredit, payable, period };
+        $('#taxResultMain').textContent = currency(payable); $('#taxResultPeriod').textContent = `Based on your ${period.toLowerCase()} inputs`;
+        $('#taxGrossOut').textContent = currency(income); $('#taxDedOut').textContent = `− ${currency(deductions)}`; $('#taxableOut').textContent = currency(taxable);
+        $('#taxBeforeCreditOut').textContent = currency(beforeCredit); $('#taxCreditOut').textContent = `− ${currency(credits)}`;
+        const effective = income ? payable/income*100 : 0; $('#effectiveTaxRate').textContent = `${effective.toFixed(2)}%`;
+        const share = taxable ? Math.min(100, beforeCredit/taxable*100) : 0; $('#taxBarTax').style.width = `${share}%`; $('#taxBarRemaining').style.width = `${100-share}%`;
+        toast('Tax estimate updated.');
+      }
+      function calculateCashFlow(event) {
+        if (event) event.preventDefault();
+        const revenue = Math.max(0, Number($('#cashRevenue').value)||0), expenses = Math.max(0, Number($('#cashExpenses').value)||0), debt = Math.max(0, Number($('#cashDebt').value)||0), savingsRate = Math.min(100, Math.max(0, Number($('#cashSavings').value)||0));
+        const balance = revenue-expenses-debt, savings = Math.max(0,balance)*savingsRate/100, remaining = balance-savings, margin = revenue ? balance/revenue*100 : 0;
+        $('#cashBalance').textContent = currency(balance); $('#cashSavingsOut').textContent = currency(savings); $('#cashRemainingOut').textContent = currency(remaining); $('#cashMarginOut').textContent = `${margin.toFixed(1)}%`;
+        $('#cashAdvice').textContent = balance < 0 ? 'Your projected cash flow is negative. Review spending, improve collections, or adjust your plan.' : balance === 0 ? 'Your cash flow is break-even. Consider building a reserve before taking on extra costs.' : 'Your projected cash flow is positive. Keep a reserve for unexpected expenses.';
+        toast('Cash flow projection updated.');
+      }
+      function downloadCSV(filename, rows) {
+        const csv = rows.map(row => row.map(value => `"${String(value ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob);
+        const link = document.createElement('a'); link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+        toast(`${filename} downloaded.`);
+      }
+      function exportTransactions() { downloadCSV('ner-tools-transactions.csv', [['Description','Category','Type','Amount',`Currency (${data.currency})`,'Date'], ...data.transactions.map(t => [t.name,t.category,t.type,t.amount,data.currency,t.date])]); }
+      function exportRisks() { downloadCSV('ner-tools-risk-register.csv', [['Risk','Category','Owner','Likelihood','Impact','Score','Priority','Mitigation'], ...data.risks.map(r => [r.name,r.category,r.owner,r.likelihood,r.impact,scoreRisk(r),riskLevel(scoreRisk(r)),r.mitigation])]); }
+      function exportReport() { const t=totals(); downloadCSV('ner-tools-business-report.csv', [['Metric','Value','Currency'],['Total income',t.income,data.currency],['Total expenses',t.expenses,data.currency],['Net cash flow',t.profit,data.currency],['Profit margin',t.margin.toFixed(2),'%'],['Expense ratio',t.expenseRatio.toFixed(2),'%'],['Total risks',data.risks.length,''],['High priority risks',data.risks.filter(r=>riskLevel(scoreRisk(r))==='High').length,'']]); }
+
+      // Navigation and shared actions
+      $$('.nav-link[data-page]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.page)));
+      document.addEventListener('click', event => {
+        const jump = event.target.closest('[data-page-jump]'); if (jump) navigate(jump.dataset.pageJump);
+        const closer = event.target.closest('[data-close]'); if (closer) closeModal(closer.dataset.close);
+        if (event.target.classList.contains('modal-backdrop')) event.target.classList.remove('open');
+      });
+      $('#mobileMenu').addEventListener('click', () => { $('#sidebar').classList.add('open'); $('#mobileOverlay').classList.add('show'); });
+      $('#mobileOverlay').addEventListener('click', () => { $('#sidebar').classList.remove('open'); $('#mobileOverlay').classList.remove('show'); });
+      $('#helpBtn').addEventListener('click', () => toast('Choose a tool from the sidebar. Calculations use the values you enter and sample data stored in this browser.'));
+      $('#notificationBtn').addEventListener('click', () => toast('You are all caught up. This demo does not send live notifications.'));
+      $('#profileBtn').addEventListener('click', () => navigate('settings'));
+      $('#globalSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { const q=e.target.value.toLowerCase(); const match=[['tax',['tax','income','deduction']],['money',['money','transaction','cash','expense','income']],['risk',['risk','threat','mitigation']],['reports',['report','export']]].find(([page,words])=>words.some(w=>q.includes(w))); if(match) navigate(match[0]); else toast('Try searching for tax, money, risk, or reports.', 'error'); } });
+      $('#overviewPrint').addEventListener('click', () => window.print()); $('#chartPeriod').addEventListener('change', renderChart);
+
+      // Tax calculator
+      $('#taxForm').addEventListener('submit', calculateTax);
+      $('#taxReset').addEventListener('click', () => { $('#taxIncome').value=0; $('#taxDeductions').value=0; $('#taxRate').value=15; $('#taxCredits').value=0; $('#taxPeriod').value='Annual'; calculateTax(); });
+      $('#taxUseSample').addEventListener('click', () => { $('#taxIncome').value=850000; $('#taxDeductions').value=120000; $('#taxRate').value=15; $('#taxCredits').value=10000; calculateTax(); });
+      $('#taxPrint').addEventListener('click', () => { if (!lastTax) calculateTax(); window.print(); });
+
+      // Money management
+      const openTransactionForm = () => { $('#newTransactionDate').value = new Date().toISOString().slice(0,10); $('#modalCurrency').textContent=data.currency; showModal('transactionModal'); };
+      $('#addTransactionBtn').addEventListener('click', openTransactionForm);
+      $('#overviewAddTransaction').addEventListener('click', () => { navigate('money'); openTransactionForm(); });
+      $('#transactionForm').addEventListener('submit', e => {
+        e.preventDefault(); const amount=Number($('#newTransactionAmount').value); if (!Number.isFinite(amount)||amount<=0) return toast('Enter an amount greater than zero.','error');
+        data.transactions.push({ id: Date.now(), name: $('#newTransactionName').value.trim(), category: $('#newTransactionCategory').value, type: $('#newTransactionType').value, amount, date: $('#newTransactionDate').value });
+        saveData(); e.target.reset(); closeModal('transactionModal'); renderAll(); toast('Transaction saved on this device.');
+      });
+      $('#transactionSearch').addEventListener('input', renderMoney); $('#transactionType').addEventListener('change', renderMoney); $('#transactionCategory').addEventListener('change', renderMoney);
+      $('#transactionTable').addEventListener('click', e => { const button=e.target.closest('[data-delete-transaction]'); if(!button)return; const id=Number(button.dataset.deleteTransaction); data.transactions=data.transactions.filter(t=>t.id!==id); saveData(); renderAll(); toast('Transaction deleted.'); });
+      $('#cashFlowForm').addEventListener('submit', calculateCashFlow); $('#moneyExport').addEventListener('click', exportTransactions);
+
+      // Risk analysis
+      $('#addRiskBtn').addEventListener('click', () => { navigate('risk'); $('#riskName').focus(); toast('Complete the risk form to add a new risk.'); });
+      $('#goRiskForm').addEventListener('click', () => { closeModal('riskModal'); navigate('risk'); $('#riskName').focus(); });
+      $('#riskModalTitle').textContent = 'Add a business risk';
+      $('#riskLikelihood').addEventListener('change', updateRiskPreview); $('#riskImpact').addEventListener('change', updateRiskPreview);
+      $('#riskPreviewBtn').addEventListener('click', updateRiskPreview);
+      $('#riskForm').addEventListener('submit', e => {
+        e.preventDefault(); const name=$('#riskName').value.trim(); if(!name)return;
+        data.risks.push({ id: Date.now(), name, category: $('#riskCategory').value, owner: $('#riskOwner').value.trim() || 'Unassigned', likelihood:Number($('#riskLikelihood').value), impact:Number($('#riskImpact').value), mitigation:$('#riskMitigation').value.trim() });
+        saveData(); e.target.reset(); $('#riskLikelihood').value='3'; $('#riskImpact').value='3'; updateRiskPreview(); renderAll(); toast('Risk added to your register.');
+      });
+      $('#riskSearch').addEventListener('input', renderRisks); $('#riskPriorityFilter').addEventListener('change', renderRisks);
+      $('#riskTable').addEventListener('click', e => { const button=e.target.closest('[data-delete-risk]'); if(!button)return; const id=Number(button.dataset.deleteRisk); data.risks=data.risks.filter(r=>r.id!==id); saveData(); renderAll(); toast('Risk removed from register.'); });
+      $('#riskExport').addEventListener('click', exportRisks);
+
+      // Reports and settings
+      $('#reportPrint').addEventListener('click', () => window.print()); $('#reportExport').addEventListener('click', exportReport);
+      $('#saveSettings').addEventListener('click', () => {
+        data.currency=$('#currencySetting').value; data.compact=$('#compactSetting').checked; data.welcome=$('#welcomeSetting').checked; data.email=$('#emailSetting').checked;
+        data.businessName=$('#businessDisplayName').value.trim() || 'NER TOOLS'; $('.brand-name').textContent=data.businessName.toUpperCase(); $('#welcomeGreeting').style.display=data.welcome ? '' : 'none'; saveData(); $('#modalCurrency').textContent=data.currency; renderAll(); toast('Workspace preferences saved.');
+      });
+      $('#clearDataBtn').addEventListener('click', () => {
+        const confirmed=window.confirm('Clear all locally saved transactions and risks and restore the sample workspace?');
+        if(!confirmed)return; data=structuredClone(defaultData); saveData(); $('#currencySetting').value=data.currency; $('#compactSetting').checked=data.compact; $('#welcomeSetting').checked=data.welcome; $('#emailSetting').checked=data.email; $('#businessDisplayName').value=data.businessName || 'NER TOOLS'; $('.brand-name').textContent=(data.businessName || 'NER TOOLS').toUpperCase(); $('#welcomeGreeting').style.display=data.welcome === false ? 'none' : ''; renderAll(); toast('Demo data restored.');
+      });
+
+      function renderAll() { renderOverview(); renderMoney(); renderRisks(); renderReports(); }
+      window.NERWorkspace = {
+        replaceCloudData(transactions, risks) {
+          data.transactions = transactions;
+          data.risks = risks;
+          renderAll();
+        },
+        getCurrency() { return data.currency || 'ETB'; }
+      };
+      // Restore saved preferences in controls.
+      $('#currencySetting').value=data.currency; $('#compactSetting').checked=!!data.compact; $('#welcomeSetting').checked=data.welcome!==false; $('#emailSetting').checked=!!data.email;
+      $('#businessDisplayName').value=data.businessName || 'NER TOOLS'; $('.brand-name').textContent=(data.businessName || 'NER TOOLS').toUpperCase(); $('#welcomeGreeting').style.display=data.welcome === false ? 'none' : '';
+      renderAll(); calculateTax(); calculateCashFlow(); updateRiskPreview();
+    })();
+  </script>
+
+<!-- NER TOOLS secure API integration -->
+<div id="nerAuthModal" class="modal-backdrop" aria-hidden="true" style="z-index:1000">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="nerAuthTitle" style="width:min(460px,100%)">
+    <div class="modal-head">
+      <div><h3 id="nerAuthTitle">NER TOOLS account</h3><p class="muted-help" style="margin:5px 0 0">Sign in to securely sync your workspace.</p></div>
+      <button type="button" id="nerAuthClose" class="close-btn" aria-label="Close">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:17px">
+      <button type="button" id="nerLoginTab" class="btn btn-outline" style="flex:1">Login</button>
+      <button type="button" id="nerRegisterTab" class="btn btn-outline" style="flex:1">Register</button>
+    </div>
+    <form id="nerAuthForm" class="modal-form" novalidate>
+      <label id="nerNameLabel" class="field" style="display:none">Full name<input id="nerAuthName" autocomplete="name" maxlength="80" /></label>
+      <label class="field">Email<input id="nerAuthEmail" type="email" required maxlength="254" autocomplete="email" /></label>
+      <label class="field">Password<input id="nerAuthPassword" type="password" required minlength="10" maxlength="128" autocomplete="current-password" /></label>
+      <div id="nerPasswordHelp" class="muted-help" style="display:none">Use at least 12 characters, including uppercase, lowercase, and a number.</div>
+      <label class="field" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true">Leave this field empty<input id="nerWebsiteUrl" name="websiteUrl" type="text" tabindex="-1" autocomplete="off" /></label>
+      <div class="panel" style="padding:13px;background:#f8fafc;border:1px solid #e8edf2">
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px">Robot verification</div>
+        <div id="nerTurnstileWidget"></div>
+        <div id="nerBotStatus" class="muted-help">Loading secure bot protection…</div>
+      </div>
+      <div id="nerAuthMessage" role="alert" aria-live="polite" style="font-size:13px;color:#bd4545"></div>
+      <button id="nerAuthSubmit" class="btn btn-primary" type="submit" style="width:100%">Sign in</button>
+      <p class="muted-help" style="margin:0;text-align:center">Your session is protected with secure, HttpOnly cookies.</p>
+    </form>
+  </div>
+</div>
+<div id="nerApiStatus" class="toast-container" style="display:none"></div>
+<script>
+(() => {
+  'use strict';
+  const API_BASE = window.NER_API_BASE || 'http://localhost:5000/api';
+  const $ = s => document.querySelector(s);
+  let authMode = 'login';
+  let currentUser = null;
+  let busy = false;
+  let csrfToken = '';
+  let botConfig = { enabled: false, required: false, siteKey: null };
+  let turnstileWidgetId = null;
+  let captchaToken = '';
+  let turnstileLoadPromise = null;
+  let securityPromise;
+  const authModal = $('#nerAuthModal');
+  const statusEl = $('#nerApiStatus');
+
+  function status(message, error=false) {
+    statusEl.textContent = message;
+    statusEl.style.display = 'block';
+    statusEl.style.background = error ? '#9f3434' : '#101c2c';
+    clearTimeout(status._timer);
+    status._timer = setTimeout(() => statusEl.style.display='none', 4200);
+  }
+  function hasSession() { return Boolean(currentUser); }
+  function setUser(user) {
+    currentUser = user || null;
+    const btn = $('#profileBtn');
+    if (btn) {
+      btn.textContent = currentUser ? (currentUser.name.split(' ')[0] + ' · Logout') : 'Login / Register';
+      btn.title = currentUser ? `${currentUser.email} — click to sign out` : 'Sign in or create an account';
+    }
+    const name = document.querySelector('.sidebar-user .user-name');
+    const role = document.querySelector('.sidebar-user .user-role');
+    if (name) name.textContent = currentUser?.name || 'Business owner';
+    if (role) role.textContent = currentUser ? (currentUser.role === 'admin' ? 'Administrator' : 'Workspace account') : 'Workspace account';
+    if (adminShortcut) adminShortcut.style.display = currentUser?.role === 'admin' ? 'block' : 'none';
+  }
+
+  async function initializeSecurity() {
+    const response = await fetch(API_BASE + '/auth/config', { credentials: 'include', cache: 'no-store' });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.message || 'Could not initialize secure authentication.');
+    csrfToken = body.csrfToken || '';
+    botConfig = body.botProtection || botConfig;
+    await loadTurnstileScript();
+    updateBotStatus();
+    if (authModal?.classList.contains('open')) renderTurnstile();
+    status('Connected to the NER TOOLS server.');
+  }
+  function loadTurnstileScript() {
+    if (!botConfig.enabled) return Promise.resolve();
+    if (window.turnstile) return Promise.resolve();
+    if (turnstileLoadPromise) return turnstileLoadPromise;
+    turnstileLoadPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true; script.defer = true;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Could not load Cloudflare bot protection.'));
+      document.head.appendChild(script);
+    });
+    return turnstileLoadPromise;
+  }
+  function updateBotStatus() {
+    const node = $('#nerBotStatus');
+    if (!node) return;
+    node.textContent = botConfig.enabled
+      ? 'Complete the Cloudflare “I am human” check below.'
+      : (botConfig.required
+        ? 'Server requires CAPTCHA, but its public key is not available. Contact the administrator.'
+        : 'Development mode: Turnstile keys are not configured. The server still checks a hidden bot-trap and rate-limits attempts. Enable Turnstile before production.');
+  }
+  function renderTurnstile() {
+    const container = $('#nerTurnstileWidget');
+    if (!container) return;
+    captchaToken = '';
+    container.innerHTML = '';
+    turnstileWidgetId = null;
+    updateBotStatus();
+    if (!botConfig.enabled) return;
+    if (!window.turnstile) {
+      loadTurnstileScript().then(renderTurnstile).catch(err => { $('#nerBotStatus').textContent = err.message; });
+      return;
+    }
+    turnstileWidgetId = window.turnstile.render(container, {
+      sitekey: botConfig.siteKey,
+      theme: 'light',
+      action: 'auth',
+      callback(token) { captchaToken = token; $('#nerBotStatus').textContent = 'Human verification complete.'; },
+      'expired-callback'() { captchaToken = ''; $('#nerBotStatus').textContent = 'Verification expired. Please complete the check again.'; },
+      'error-callback'() { captchaToken = ''; $('#nerBotStatus').textContent = 'Verification error. Refresh the check and try again.'; }
+    });
+  }
+  function resetTurnstile() {
+    captchaToken = '';
+    if (turnstileWidgetId !== null && window.turnstile) {
+      try { window.turnstile.reset(turnstileWidgetId); } catch (_) { /* Widget may have been removed. */ }
+    }
+  }
+  async function api(path, options={}) {
+    if (!csrfToken && path !== '/auth/config' && securityPromise) await securityPromise;
+    const method = String(options.method || 'GET').toUpperCase();
+    const headers = { 'Content-Type':'application/json', ...(options.headers || {}) };
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && csrfToken) headers['X-CSRF-Token'] = csrfToken;
+    let response;
+    try {
+      response = await fetch(API_BASE + path, { ...options, method, headers, credentials: 'include' });
+    } catch (_) {
+      throw new Error('Cannot reach the NER TOOLS server. Start the backend and check the API URL.');
+    }
+    const body = await response.json().catch(() => ({}));
+    if (body.csrfToken) csrfToken = body.csrfToken;
+    if (!response.ok) throw new Error(body.message || `Request failed (${response.status})`);
+    return body;
+  }
+  function openAuth(mode='login') {
+    authMode = mode;
+    $('#nerAuthMessage').textContent = '';
+    $('#nerNameLabel').style.display = mode === 'register' ? 'grid' : 'none';
+    $('#nerAuthName').required = mode === 'register';
+    $('#nerAuthPassword').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+    $('#nerAuthPassword').minLength = mode === 'register' ? 12 : 1;
+    $('#nerPasswordHelp').style.display = mode === 'register' ? 'block' : 'none';
+    $('#nerAuthTitle').textContent = mode === 'register' ? 'Create your account' : 'Welcome back';
+    $('#nerAuthSubmit').textContent = mode === 'register' ? 'Create account' : 'Sign in';
+    $('#nerLoginTab').className = mode === 'login' ? 'btn btn-primary' : 'btn btn-outline';
+    $('#nerRegisterTab').className = mode === 'register' ? 'btn btn-primary' : 'btn btn-outline';
+    authModal.classList.add('open'); authModal.setAttribute('aria-hidden', 'false');
+    renderTurnstile();
+  }
+  function closeAuth() { authModal.classList.remove('open'); authModal.setAttribute('aria-hidden', 'true'); }
+  async function loadCloudData() {
+    const [transactions, risks] = await Promise.all([api('/money/transactions'), api('/risk/history')]);
+    if (window.NERWorkspace) {
+      window.NERWorkspace.replaceCloudData(
+        transactions.items.map(t => ({ id:t._id, name:t.description, category:t.category, type:t.type, amount:t.amount, date:String(t.date).slice(0,10) })),
+        risks.items.map(x => ({ id:x._id, name:x.result.name, category:x.result.category, owner:x.result.owner, likelihood:x.result.likelihood, impact:x.result.impact, mitigation:x.result.mitigation }))
+      );
+    }
+    status('Cloud workspace synchronized.');
+  }
+  async function refreshProfile() {
+    try {
+      await securityPromise;
+      const result = await api('/auth/profile');
+      setUser(result.user);
+      await loadCloudData();
+    } catch (error) {
+      setUser(null);
+      if (!String(error.message).includes('Authentication required') && !String(error.message).includes('Invalid or expired')) status(error.message, true);
+    }
+  }
+
+  const adminShortcut = document.createElement('button');
+  adminShortcut.type = 'button'; adminShortcut.textContent = 'Admin panel';
+  adminShortcut.style.cssText = 'position:fixed;right:16px;top:72px;z-index:80;display:none;border:0;border-radius:9px;padding:10px 14px;background:#178765;color:#fff;font-weight:700;box-shadow:0 5px 18px #0002;cursor:pointer';
+  document.body.appendChild(adminShortcut);
+  adminShortcut.addEventListener('click', () => { window.location.href = 'admin.html'; });
+
+  $('#nerAuthClose').addEventListener('click', closeAuth);
+  authModal.addEventListener('click', e => { if (e.target === authModal) closeAuth(); });
+  $('#nerLoginTab').addEventListener('click', () => openAuth('login'));
+  $('#nerRegisterTab').addEventListener('click', () => openAuth('register'));
+  $('#profileBtn')?.addEventListener('click', async e => {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (hasSession()) {
+      try { await api('/auth/logout', { method:'POST' }); status('You have signed out.'); }
+      catch (error) { status(error.message, true); }
+      setUser(null); csrfToken = ''; securityPromise = initializeSecurity().catch(error => status(error.message, true));
+    } else openAuth('login');
+  }, true);
+
+  $('#nerAuthForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    const submit = $('#nerAuthSubmit');
+    submit.disabled = true; submit.textContent = 'Verifying…';
+    try {
+      await securityPromise;
+      const payload = {
+        email: $('#nerAuthEmail').value.trim(),
+        password: $('#nerAuthPassword').value,
+        captchaToken,
+        websiteUrl: $('#nerWebsiteUrl').value
+      };
+      if (authMode === 'register') {
+        payload.name = $('#nerAuthName').value.trim();
+        if (payload.password.length < 12 || !/[a-z]/.test(payload.password) || !/[A-Z]/.test(payload.password) || !/\d/.test(payload.password)) {
+          throw new Error('Use at least 12 characters, including uppercase, lowercase, and a number.');
+        }
+      }
+      if (botConfig.required && !botConfig.enabled) throw new Error('Secure bot verification is not configured. Contact the administrator.');
+      if (botConfig.enabled && !captchaToken) throw new Error('Please complete the “I am human” check.');
+      const result = await api(authMode === 'register' ? '/auth/register' : '/auth/login', { method:'POST', body:JSON.stringify(payload) });
+      setUser(result.user); closeAuth(); $('#nerAuthForm').reset();
+      await loadCloudData(); status(result.message || 'Welcome to NER TOOLS.');
+    } catch (error) {
+      $('#nerAuthMessage').textContent = error.message;
+    } finally {
+      busy = false; submit.disabled = false; submit.textContent = authMode === 'register' ? 'Create account' : 'Sign in';
+      resetTurnstile();
+    }
+  });
+
+  $('#taxForm')?.addEventListener('submit', async e => {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!hasSession()) return openAuth('login');
+    const button = $('#taxForm button[type="submit"]'); if (button) button.disabled = true;
+    try {
+      const result = await api('/tax/calculate', { method:'POST', body:JSON.stringify({
+        grossIncome:Number($('#taxIncome').value), deductions:Number($('#taxDeductions').value),
+        rate:Number($('#taxRate').value), credits:Number($('#taxCredits').value), period:$('#taxPeriod').value,
+        currency:window.NERWorkspace?.getCurrency() || 'ETB'
+      }) });
+      const r = result.result, fmt = n => `${r.currency} ${Number(n).toLocaleString(undefined,{maximumFractionDigits:2})}`;
+      $('#taxResultMain').textContent=fmt(r.taxPayable); $('#taxResultPeriod').textContent=`Based on your ${r.period.toLowerCase()} inputs`;
+      $('#taxGrossOut').textContent=fmt(r.grossIncome); $('#taxDedOut').textContent='− '+fmt(r.deductions);
+      $('#taxableOut').textContent=fmt(r.taxableIncome); $('#taxBeforeCreditOut').textContent=fmt(r.taxBeforeCredits);
+      $('#taxCreditOut').textContent='− '+fmt(r.credits); $('#effectiveTaxRate').textContent=r.effectiveRate.toFixed(2)+'%';
+      const share=r.taxableIncome?Math.min(100,r.taxBeforeCredits/r.taxableIncome*100):0;
+      $('#taxBarTax').style.width=share+'%'; $('#taxBarRemaining').style.width=(100-share)+'%';
+      status('Tax calculation saved to your account.');
+    } catch(error) { status(error.message,true); } finally { if(button) button.disabled=false; }
+  }, true);
+
+  $('#cashFlowForm')?.addEventListener('submit', async e => {
+    e.preventDefault(); e.stopImmediatePropagation(); if(!hasSession()) return openAuth('login');
+    const button=$('#cashFlowForm button[type="submit"]'); if(button)button.disabled=true;
+    try {
+      const result=await api('/money/calculate',{method:'POST',body:JSON.stringify({income:Number($('#cashRevenue').value),expenses:Number($('#cashExpenses').value),debtPayments:Number($('#cashDebt').value),savingsRate:Number($('#cashSavings').value),currency:window.NERWorkspace?.getCurrency()||'ETB'})});
+      const r=result.result,fmt=n=>`${r.currency} ${Number(n).toLocaleString(undefined,{maximumFractionDigits:2})}`;
+      $('#cashBalance').textContent=fmt(r.balance); $('#cashSavingsOut').textContent=fmt(r.suggestedSavings);
+      $('#cashRemainingOut').textContent=fmt(r.remainingAfterSavings); $('#cashMarginOut').textContent=r.netCashMargin.toFixed(1)+'%';
+      $('#cashAdvice').textContent=r.recommendation; status('Money calculation saved to your account.');
+    } catch(error) { status(error.message,true); } finally { if(button)button.disabled=false; }
+  }, true);
+
+  $('#transactionForm')?.addEventListener('submit', async e => {
+    e.preventDefault(); e.stopImmediatePropagation(); if(!hasSession())return openAuth('login');
+    const amount=Number($('#newTransactionAmount').value); if(!Number.isFinite(amount)||amount<=0)return status('Enter an amount greater than zero.',true);
+    const button=$('#transactionForm button[type="submit"]');if(button)button.disabled=true;
+    try {
+      await api('/money/transactions',{method:'POST',body:JSON.stringify({description:$('#newTransactionName').value.trim(),category:$('#newTransactionCategory').value,type:$('#newTransactionType').value,amount,currency:window.NERWorkspace?.getCurrency()||'ETB',date:$('#newTransactionDate').value})});
+      e.target.reset(); if(typeof closeModal==='function')closeModal('transactionModal'); await loadCloudData(); status('Transaction saved to MongoDB.');
+    } catch(error) { status(error.message,true); } finally { if(button)button.disabled=false; }
+  }, true);
+  $('#transactionTable')?.addEventListener('click',async e=>{
+    const button=e.target.closest('[data-delete-transaction]');if(!button)return;e.stopImmediatePropagation();e.preventDefault();if(!hasSession())return openAuth('login');
+    try { await api('/money/transactions/'+encodeURIComponent(button.dataset.deleteTransaction),{method:'DELETE'}); await loadCloudData(); status('Transaction deleted from your account.'); }
+    catch(error) { status(error.message,true); }
+  },true);
+  $('#riskForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();e.stopImmediatePropagation();if(!hasSession())return openAuth('login');
+    const button=$('#riskForm button[type="submit"]');if(button)button.disabled=true;
+    try {
+      await api('/risk/assess',{method:'POST',body:JSON.stringify({name:$('#riskName').value.trim(),category:$('#riskCategory').value,owner:$('#riskOwner').value.trim()||'Unassigned',likelihood:Number($('#riskLikelihood').value),impact:Number($('#riskImpact').value),mitigation:$('#riskMitigation').value.trim()})});
+      e.target.reset();$('#riskLikelihood').value='3';$('#riskImpact').value='3';if(typeof updateRiskPreview==='function')updateRiskPreview();
+      await loadCloudData();status('Risk assessment saved to MongoDB.');
+    } catch(error) { status(error.message,true); } finally { if(button)button.disabled=false; }
+  },true);
+  $('#riskTable')?.addEventListener('click',e=>{
+    const button=e.target.closest('[data-delete-risk]');if(!button)return;e.stopImmediatePropagation();e.preventDefault();
+    status('Risk history is retained for audit. Deletion is not enabled in this API.',true);
+  },true);
+
+  securityPromise = initializeSecurity().catch(error => { status(error.message,true); throw error; });
+  refreshProfile();
+  window.NER_API = {
+    request: api,
+    login: () => openAuth('login'),
+    register: () => openAuth('register'),
+    logout: async () => { await api('/auth/logout',{method:'POST'}); setUser(null); csrfToken=''; securityPromise=initializeSecurity(); },
+    baseUrl: API_BASE
+  };
+})();
+</script>
+
+</body>
+</html>
